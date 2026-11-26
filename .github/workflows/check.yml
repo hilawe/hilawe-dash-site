@@ -1,0 +1,36 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: publish.sh parses and passes shellcheck
+        run: |
+          bash -n publish.sh
+          shellcheck publish.sh
+
+      - name: site/ holds only the page
+        run: |
+          extra="$(cd site && find . -type f ! -path ./index.html)"
+          if [ -n "$extra" ]; then
+            echo "site/ holds files other than index.html:"
+            echo "$extra"
+            exit 1
+          fi
+
+      - name: The page is a complete HTML document under 1 MB
+        run: |
+          head -n 1 site/index.html | grep -qx '<!doctype html>'
+          tail -n 1 site/index.html | grep -qx '</html>'
+          size=$(wc -c < site/index.html)
+          echo "site/index.html is $size bytes"
+          [ "$size" -lt 1048576 ]

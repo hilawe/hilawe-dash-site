@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hilawe | Dash protocol, tooling, and writing</title>
+<meta name="description" content="hilawe builds open-source cryptography and protocol software for the Dash network, writes about Dash development, and was an elected Dash Trust Protector.">
+<link rel="canonical" href="https://hilawe.dash.site/">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="hilawe">
+<meta property="og:description" content="hilawe builds open-source cryptography and protocol software for the Dash network, writes about Dash development, and was an elected Dash Trust Protector.">
+<meta property="og:url" content="https://hilawe.dash.site/">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1318" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%230a6873%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2742%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2728%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%3EH%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>
+/* Stylesheet for the personal website. build_site.py inlines it into index.html,
+   so the page is one self-contained file with no outside requests. */
+
+:root {
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --ink: #1b232d;
+  --muted: #56616e;
+  --rule: #e2ddd3;
+  --accent: #0a6873;
+  --accent-soft: #e3f0f0;
+  --track: #0a6873;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1318;
+    --surface: #151c23;
+    --ink: #ece7df;
+    --muted: #9eabb7;
+    --rule: #26313b;
+    --accent: #5cc6d0;
+    --accent-soft: #15292e;
+    --track: #5cc6d0;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--surface); padding: 0.5rem 0.8rem; z-index: 20; }
+
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 1.25rem; }
+
+/* Navigation */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--rule);
+}
+.nav .wrap { display: flex; align-items: center; gap: 1.5rem; height: 3.4rem; }
+.nav .brand { font-family: var(--serif); font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.nav ul {
+  display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0;
+  overflow-x: auto; scrollbar-width: none; font-size: 0.86rem;
+}
+.nav ul::-webkit-scrollbar { display: none; }
+.nav li a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+.nav li a:hover { color: var(--ink); }
+
+/* Hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); }
+.hero .tracks {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: var(--track); opacity: 0.16; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 15%, #000 65%);
+  mask-image: linear-gradient(to right, transparent 15%, #000 65%);
+}
+.hero .wrap { position: relative; padding-top: 4.5rem; padding-bottom: 3.5rem; }
+.hero h1 {
+  font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em;
+  font-size: clamp(2.3rem, 5.4vw, 3.6rem); line-height: 1.08; margin: 0 0 1.1rem;
+}
+.hero .lede { font-size: clamp(1.15rem, 2.2vw, 1.38rem); line-height: 1.5; max-width: 40rem; margin: 0 0 0.9rem; }
+.hero .role-line { color: var(--muted); margin: 0 0 1.8rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.button {
+  display: inline-block; padding: 0.5rem 1rem; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+  text-decoration: none; font-size: 0.92rem; font-weight: 500;
+}
+.button:hover { border-color: var(--accent); color: var(--accent); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.button.primary:hover { color: var(--bg); filter: brightness(1.08); }
+
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1rem; margin: 2.6rem 0 0; padding: 0; list-style: none;
+}
+.stats li { border-left: 2px solid var(--accent); padding-left: 0.85rem; }
+.stats strong { display: block; font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
+.stats span { color: var(--muted); font-size: 0.88rem; }
+
+/* Sections */
+section { padding: 3.6rem 0 1rem; }
+section h2 {
+  font-family: var(--serif); font-weight: 600; font-size: 1.85rem;
+  margin: 0 0 1.6rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule);
+}
+section h3.group {
+  font-family: var(--sans); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted); margin: 2rem 0 0.9rem;
+}
+.prose p { max-width: 44rem; }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.1rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 10px;
+  padding: 1.25rem 1.3rem 1.1rem; display: flex; flex-direction: column;
+}
+.card h3 { font-family: var(--serif); font-size: 1.18rem; font-weight: 600; line-height: 1.3; margin: 0 0 0.25rem; }
+.card .meta { color: var(--muted); font-size: 0.85rem; margin: 0 0 0.75rem; }
+.card p { margin: 0 0 0.7rem; font-size: 0.95rem; }
+.card ul { margin: 0 0 0.9rem; padding-left: 1.1rem; font-size: 0.9rem; }
+.card li { margin-bottom: 0.3rem; }
+.card .more { margin-top: auto; font-size: 0.9rem; font-weight: 500; }
+
+/* Publications */
+.pubs { list-style: none; margin: 0; padding: 0; }
+.pubs > li { padding: 0.85rem 0; border-bottom: 1px solid var(--rule); }
+.pubs > li:last-child { border-bottom: 0; }
+.pub-title { font-family: var(--serif); font-size: 1.08rem; font-weight: 600; line-height: 1.35; }
+a.pub-title { color: var(--ink); text-decoration-color: var(--rule); }
+a.pub-title:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.pub-meta { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
+.pub-meta strong { color: var(--ink); font-weight: 600; }
+.pub-status {
+  display: inline-block; margin-top: 0.35rem; font-size: 0.8rem; font-weight: 500;
+  background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 0.1rem 0.5rem;
+}
+.pub-notes { margin: 0.35rem 0 0; padding-left: 1.1rem; font-size: 0.88rem; color: var(--muted); }
+
+/* Roles and entries */
+.role { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+.role:last-child { border-bottom: 0; }
+.when { color: var(--muted); font-size: 0.88rem; padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
+.role h3, .entry h3 { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; margin: 0; line-height: 1.35; }
+.org { color: var(--muted); font-size: 0.92rem; margin: 0.15rem 0 0.6rem; }
+.role p { margin: 0 0 0.6rem; }
+.role ul, .entry ul { margin: 0 0 0.4rem; padding-left: 1.15rem; }
+.role li, .entry li { margin-bottom: 0.35rem; }
+details { margin-top: 0.2rem; }
+summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; font-weight: 500; }
+details ul { margin-top: 0.5rem !important; }
+
+.entries { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 0.4rem 2.2rem; }
+.entry { padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+.entry p { margin: 0.2rem 0 0.3rem; font-size: 0.94rem; }
+.entry .org { margin-bottom: 0.2rem; }
+
+.skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1.1rem 2.2rem; margin: 0; }
+.skills div { border-top: 1px solid var(--rule); padding-top: 0.7rem; }
+.skills dt { font-weight: 600; margin-bottom: 0.25rem; }
+.skills dd { margin: 0; color: var(--muted); font-size: 0.94rem; }
+
+/* Contact and footer */
+.contact { padding-bottom: 3rem; }
+.contact p { max-width: 40rem; }
+footer { border-top: 1px solid var(--rule); padding: 1.6rem 0 2.4rem; color: var(--muted); font-size: 0.84rem; }
+footer p { margin: 0.25rem 0; max-width: 46rem; }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .nav .wrap { gap: 1rem; }
+  .nav .brand { display: none; }
+  .hero .wrap { padding-top: 3rem; padding-bottom: 2.6rem; }
+  .role { grid-template-columns: 1fr; gap: 0.2rem; }
+  .entries, .cards, .skills { grid-template-columns: 1fr; }
+  section { padding-top: 2.8rem; }
+}
+
+@media print {
+  .nav, .hero .tracks, .skip { display: none; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .card { break-inside: avoid; }
+  a { color: inherit; }
+}
+/* Accent for the Dash page, applied after site.css. Light-mode links use a
+   darker Dash blue than the brand value, which is too light for body text. */
+:root {
+  --accent: #0068ad;
+  --accent-soft: #e2f0fa;
+  --track: #008de4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #4cb4f5;
+    --accent-soft: #10283a;
+    --track: #4cb4f5;
+  }
+}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Person",
+ "name": "hilawe",
+ "url": "https://hilawe.dash.site/",
+ "description": "hilawe builds open-source cryptography and protocol software for the Dash network, writes about Dash development, and was an elected Dash Trust Protector.",
+ "sameAs": [
+  "https://github.com/hilawe",
+  "https://x.com/hilawe/articles"
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Sections"><div class="wrap"><a class="brand" href="#top">hilawe</a><ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#roles">Roles</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul></div></nav>
+<header class="hero" id="top"><svg class="tracks" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path d="M107.6,125.3 L67.2,128.1 M107.6,125.3 L140.6,135.1 M107.6,125.3 L91.8,103.1 M25.8,93.1 L56.0,64.1 M25.8,93.1 L8.6,56.7 M25.8,93.1 L67.2,128.1 M25.8,93.1 L12.0,104.9 M56.0,64.1 L87.6,35.7 M56.0,64.1 L8.6,56.7 M56.0,64.1 L65.4,24.7 M56.0,64.1 L62.0,33.3 M166.2,136.7 L155.6,137.3 M166.2,136.7 L172.8,100.9 M166.2,136.7 L140.6,135.1 M166.2,136.7 L131.4,171.5 M87.6,35.7 L65.4,24.7 M87.6,35.7 L62.0,33.3 M87.6,35.7 L110.4,72.9 M87.6,35.7 L142.8,22.9 M241.0,118.7 L238.6,170.7 M241.0,118.7 L276.6,81.5 M241.0,118.7 L289.2,138.1 M241.0,118.7 L275.8,80.7 M241.0,118.7 L225.8,93.9 M252.0,30.5 L210.6,50.7 M252.0,30.5 L223.4,27.5 M252.0,30.5 L308.2,31.5 M252.0,30.5 L275.8,80.7 M8.6,56.7 L12.0,104.9 M8.6,56.7 L31.2,26.5 M122.0,76.5 L160.6,67.9 M122.0,76.5 L91.8,103.1 M122.0,76.5 L110.4,72.9 M238.6,170.7 L289.2,138.1 M238.6,170.7 L225.8,93.9 M67.2,128.1 L12.0,104.9 M67.2,128.1 L91.8,103.1 M65.4,24.7 L62.0,33.3 M65.4,24.7 L49.8,9.9 M65.4,24.7 L31.2,26.5 M62.0,33.3 L49.8,9.9 M62.0,33.3 L31.2,26.5 M210.6,50.7 L204.4,69.3 M210.6,50.7 L223.4,27.5 M210.6,50.7 L183.2,68.9 M210.6,50.7 L225.8,93.9 M160.6,67.9 L172.8,100.9 M160.6,67.9 L183.2,68.9 M160.6,67.9 L163.6,70.1 M160.6,67.9 L142.8,22.9 M155.6,137.3 L172.8,100.9 M155.6,137.3 L140.6,135.1 M155.6,137.3 L131.4,171.5 M49.8,9.9 L31.2,26.5 M172.8,100.9 L183.2,68.9 M172.8,100.9 L163.6,70.1 M140.6,135.1 L131.4,171.5 M204.4,69.3 L223.4,27.5 M204.4,69.3 L183.2,68.9 M204.4,69.3 L225.8,93.9 M183.2,68.9 L163.6,70.1 M91.8,103.1 L110.4,72.9 M163.6,70.1 L142.8,22.9 M276.6,81.5 L289.2,138.1 M276.6,81.5 L308.2,31.5 M276.6,81.5 L275.8,80.7 M276.6,81.5 L225.8,93.9 M289.2,138.1 L275.8,80.7 M308.2,31.5 L275.8,80.7 M275.8,80.7 L225.8,93.9" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/><circle cx="107.6" cy="125.3" r="1.6" fill="currentColor"/><circle cx="25.8" cy="93.1" r="1.6" fill="currentColor"/><circle cx="56.0" cy="64.1" r="1.6" fill="currentColor"/><circle cx="166.2" cy="136.7" r="1.6" fill="currentColor"/><circle cx="87.6" cy="35.7" r="1.6" fill="currentColor"/><circle cx="241.0" cy="118.7" r="1.6" fill="currentColor"/><circle cx="252.0" cy="30.5" r="1.6" fill="currentColor"/><circle cx="8.6" cy="56.7" r="1.6" fill="currentColor"/><circle cx="122.0" cy="76.5" r="1.6" fill="currentColor"/><circle cx="238.6" cy="170.7" r="1.6" fill="currentColor"/><circle cx="67.2" cy="128.1" r="1.6" fill="currentColor"/><circle cx="65.4" cy="24.7" r="1.6" fill="currentColor"/><circle cx="62.0" cy="33.3" r="1.6" fill="currentColor"/><circle cx="210.6" cy="50.7" r="1.6" fill="currentColor"/><circle cx="12.0" cy="104.9" r="1.6" fill="currentColor"/><circle cx="160.6" cy="67.9" r="1.6" fill="currentColor"/><circle cx="155.6" cy="137.3" r="1.6" fill="currentColor"/><circle cx="49.8" cy="9.9" r="1.6" fill="currentColor"/><circle cx="172.8" cy="100.9" r="1.6" fill="currentColor"/><circle cx="140.6" cy="135.1" r="1.6" fill="currentColor"/><circle cx="204.4" cy="69.3" r="1.6" fill="currentColor"/><circle cx="223.4" cy="27.5" r="1.6" fill="currentColor"/><circle cx="183.2" cy="68.9" r="1.6" fill="currentColor"/><circle cx="91.8" cy="103.1" r="1.6" fill="currentColor"/><circle cx="163.6" cy="70.1" r="1.6" fill="currentColor"/><circle cx="131.4" cy="171.5" r="1.6" fill="currentColor"/><circle cx="110.4" cy="72.9" r="1.6" fill="currentColor"/><circle cx="276.6" cy="81.5" r="1.6" fill="currentColor"/><circle cx="289.2" cy="138.1" r="1.6" fill="currentColor"/><circle cx="308.2" cy="31.5" r="1.6" fill="currentColor"/><circle cx="31.2" cy="26.5" r="1.6" fill="currentColor"/><circle cx="275.8" cy="80.7" r="1.6" fill="currentColor"/><circle cx="142.8" cy="22.9" r="1.6" fill="currentColor"/><circle cx="225.8" cy="93.9" r="1.6" fill="currentColor"/></svg><div class="wrap"><h1>hilawe</h1><p class="lede">I build open-source cryptography and protocol tools for Dash, from anonymous proofs of masternode control to raw-key signing for Dash Platform.</p><p class="role-line">Independent open-source contributor and technical writer for Dash. Elected Dash Trust Protector, 2021 to 2022.</p><div class="buttons"><a class="button" href="https://github.com/hilawe">GitHub</a><a class="button" href="https://x.com/hilawe/articles">Articles on X</a></div><ul class="stats"><li><strong>6</strong><span>open-source Dash projects</span></li><li><strong>834</strong><span>tests in dash-mno-verify</span></li><li><strong>2021</strong><span>elected a Dash Trust Protector</span></li></ul></div></header>
+<main id="main"><section id="about"><div class="wrap"><h2>About</h2><div class="prose"><p>I was born in Ethiopia during the worst year of the Red Terror under Mengistu Hailemariam&#x27;s Marxist dictatorship. When my mother and three sisters left for the United States in 1982, the official in charge of travel out of the country ruled that I had to stay behind, because he knew my father would never leave without me. At five years old I was, in effect, the collateral that kept my father in place. In the spring of 1985 my father got us both out on a doctor&#x27;s note from abroad, and two months later I was reunited with my mother and sisters in America.</p><p>That is why I care about freedom money, meaning money that people hold and control themselves, which I see as the foundation of personal autonomy and independence. It matters most to people who need to get out of a bad situation, as my family did. Anyone fleeing a growing totalitarian regime should be able to carry their savings out without asking that regime&#x27;s permission. Fiat money cannot promise that. It is managed by institutions its holders never chose, and its value can be eroded by inflation or blocked by frozen accounts and capital controls, through decisions those holders have no part in.</p><p>Dash is where I put that conviction to work. It is digital cash that people hold and send themselves, and the network funds and steers its own development through the votes of its masternode owners instead of a central authority. Dash Platform&#x27;s shielded balances, built on the same Orchard zero-knowledge proofs that Zcash uses, can hide who paid whom and how much. In 2021 masternode owners elected me one of six Dash Trust Protectors, an independent check on Dash Core Group on the network&#x27;s behalf. Today I write open-source software for the network, review proposed changes to its protocol, and write technical articles on Dash development.</p><p>By training I am an atmospheric scientist who works on long satellite climate records. My technical work outside Dash is a different field entirely. My Ph.D. research used geostationary satellites to study convective storm systems and the African easterly waves that seed many Atlantic hurricanes. Today I work with passive microwave instruments on satellites in low Earth orbit, keeping their records of rain, water vapor, snow, and sea ice consistent back to 1987. The two fields share one habit of mind, which is to trust a record only as far as anyone can check it, whether it is nearly four decades of satellite data or a public ledger.</p></div></div></section><section id="projects"><div class="wrap"><h2>Projects</h2><div class="cards"><article class="card"><h3>dash-mno-verify</h3><p class="meta">2026 to present</p><p>Anonymous proof that a person controls a Dash masternode, using zero-knowledge set-membership proofs over the deterministic masternode list, with nullifiers that rotate each epoch so membership stays unlinkable and lapses when a node is sold. Platform-neutral, with a Discord adapter.</p><ul><li>834 tests. Testnet pilot 2026-09-28 and 29. Registration proof takes 70.3 s. No external audit yet.</li></ul><a class="more" href="https://github.com/hilawe/dash-mno-verify">Code on GitHub</a></article><article class="card"><h3>dash-rawkey-signer</h3><p class="meta">Jul 2026</p><p>Signs Dash Platform state transitions from a raw private key with no hierarchical deterministic (HD) wallet seed, composing with the Dash JavaScript SDK. Published on npm at 0.3.2 with 159 offline tests. Tegara depends on it.</p><a class="more" href="https://github.com/hilawe/dash-rawkey-signer">Code on GitHub</a></article><article class="card"><h3>Tegara, pooled masternode collateral reference implementation</h3><p class="meta">2026 to present</p><p>Open reference code for non-custodial pooled masternode collateral on Dash. Prototype with no real funds. The outside trial closed 2026-10-07.</p><a class="more" href="https://github.com/hilawe/dash-tegara-mn-pooling">Code on GitHub</a></article><article class="card"><h3>DashDollar stablecoin design</h3><p class="meta">2026</p><p>Design for a decentralized, non-custodial US-dollar stablecoin native to Dash Platform. Documents only, design version 4 locked.</p><a class="more" href="https://github.com/hilawe/dashdollar">Code on GitHub</a></article><article class="card"><h3>Dash Platform programmability research</h3><p class="meta">2026</p><p>Research into adding general programmability (for example smart contracts) to Dash Platform by evaluating candidate execution environments. Paused 2026-08-30.</p><a class="more" href="https://github.com/hilawe/dash-platform-vm">Code on GitHub</a></article><article class="card"><h3>Multi-party masternode collateral draft DIPs</h3><p class="meta">2026</p><p>Draft Dash Improvement Proposals and design-space analysis for non-custodial shared masternode collateral, with a comparison to dashpay/dips#187. Dormant since July 2026.</p><a class="more" href="https://github.com/hilawe/dash-multiparty-collateral-dips">Code on GitHub</a></article></div></div></section><section id="roles"><div class="wrap"><h2>Roles</h2><div class="role"><div class="when">2026 to present</div><div><h3>Independent open-source contributor, Dash protocol and tooling</h3><p class="org">Dash network, Remote</p><ul><li>Built dash-mno-verify (anonymous zero-knowledge proof of masternode control, 834 tests, testnet pilot), dash-rawkey-signer (npm 0.3.2), and Tegara (pooled collateral prototype).</li><li>Reviewed the merged DIP-0026 multi-party payout pull request dashpay/dash#7340 (2026-06-09) and built the alternative implementation dashpay/dash#7353, closed 2026-06-23 in favor of #7340.</li><li>Opened RFC dashpay/dips#186 (closed 2026-07-10) and commented on dashpay/dips#187 (2026-07-11).</li><li>Filed dashpay/platform#4075 (2026-07-09, crediting Joel Valenzuela) and dashpay/dash#7761 (about 2026-09-28), which led to improved documentation.</li></ul><details><summary>Show 2 more</summary><ul><li>Wrote public scoping documents for proposed Dash Core, Mobile, and Platform improvements, with Joel Valenzuela co-authoring the spec request.</li><li>Writes technical and development articles about Dash, published on X.</li></ul></details></div></div><div class="role"><div class="when">2021 to 2022</div><div><h3>Dash Trust Protector</h3><p class="org">Dash DAO Irrevocable Trust</p><ul><li>Elected by Dash masternode owners as one of six Trust Protectors (one of three new protectors in 2021), serving as an independent check over Dash Core Group on behalf of the network.</li><li>Scheduled and chaired the monthly Trust Protector meetings from September 2021, drafted the quarterly report to the network, and owned and edited the Trust Protector Rules, version 1.</li><li>Stood for the 2022 election and joined the first meeting of the 2022 protectors on 10 May 2022.</li></ul></div></div><div class="role"><div class="when">Jul 2021 to Jul 2022</div><div><h3>Dash Incubator Admin (part-time)</h3><p class="org">Dash Incubator, Remote</p><ul><li>Managed concepts, bounties, and completed tasks for freelancers and contributors, and performed oversight and approved final payouts for completed work.</li></ul></div></div><div class="role"><div class="when">Apr 2021 to May 2021</div><div><h3>Dash Incubator Contributor</h3><p class="org">Dash Incubator</p><ul><li>Researched and documented production-ready and in-development smart contract and virtual machine options for Dash Platform, with a comparison table of candidates.</li></ul></div></div></div></section><section id="skills"><div class="wrap"><h2>Skills</h2><dl class="skills"><div><dt>Programming</dt><dd>Python (NumPy, xarray, Dask, Zarr, XGBoost, SatPy, pytest), Fortran 90 and 77, IDL, C, Bash, JavaScript and Node.js, Git and GitHub Actions. Reads C++ (Dash Core) and Rust (Dash Platform).</dd></div><div><dt>Platforms</dt><dd>Cloud-native geospatial workflows on AWS with the Pangeo stack. Containerized local networks with Docker and dashmate.</dd></div><div><dt>Applied cryptography and protocol design</dt><dd>Zero-knowledge set-membership proofs, transaction signing, masternode collateral and payout protocols, threat modeling.</dd></div></dl></div></section><section id="contact" class="contact"><div class="wrap"><h2>Contact</h2><p>I welcome conversations about Dash protocol design, Dash Platform tooling, and masternode collateral. GitHub is the best way to reach me, and my articles on Dash development are on X.</p><div class="buttons"><a class="button" href="https://github.com/hilawe">GitHub</a><a class="button" href="https://x.com/hilawe/articles">Articles on X</a></div></div></section></main>
+<footer><div class="wrap"><p>Personal page. Views are my own.</p><p>Updated 26 Nov 2026.</p></div></footer>
+</body>
+</html>

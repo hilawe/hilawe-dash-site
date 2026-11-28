@@ -1,0 +1,73 @@
+# Publishes site/index.html as hilawe.dash on Dash Platform whenever main changes.
+#
+# Pull requests, and manual runs on other branches, get a preview with no key: whether the page
+# changed and the estimate if every chunk is uploaded. On main, the publish job runs in the
+# dash-mainnet environment, which only main may use and which holds the wallet login as the
+# DASH_SITES_SESSION secret. It publishes only when the page differs from what hilawe.dash serves.
+# tools/dash-publish.mjs does the checks. README.md describes the setup and how to replace or
+# revoke the login.
+name: publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # dash-sites and Node are pinned, so a run builds the page into the same chunks every time.
+  DASH_SITES_REF: f807eb1dd0e7dc98370a4908baa44bd0332a0c69
+  NODE_VERSION: 22.23.5
+  NETWORK: mainnet
+  SITE_NAME: hilawe
+  IDENTITY: 2SM7bNMQBgH6ncWoxxxgPTM6Bir3wBsymnTSxrRfk2CY
+
+jobs:
+  preview:
+    name: Preview
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: dash-site-preview-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - name: Plan against what hilawe.dash serves
+        env:
+          DASH_SITES_DIR: ${{ github.workspace }}/.dash-sites
+        run: >-
+          node tools/dash-publish.mjs plan --site "$RUNNER_TEMP/site" --name "$SITE_NAME"
+          --network "$NETWORK" --identity "$IDENTITY"
+
+  publish:
+    name: Publish
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    environment: dash-mainnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # One publish at a time, and every waiting run keeps its place, so re-running an old run
+    # cannot cancel the run for the newest commit.
+    concurrency:
+      group: dash-site-publish
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/prepare
+      - name: Publish if the page changed
+        env:
+          DASH_SITES_DIR: ${{ github.workspace }}/.dash-sites
+          DASH_SITES_CONFIG_DIR: ${{ runner.temp }}/dash-sites-login
+          DASH_SITES_SESSION: ${{ secrets.DASH_SITES_SESSION }}
+        run: >-
+          node tools/dash-publish.mjs publish --site "$RUNNER_TEMP/site" --name "$SITE_NAME"
+          --network "$NETWORK" --identity "$IDENTITY"

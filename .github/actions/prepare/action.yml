@@ -1,0 +1,59 @@
+name: Prepare the page and the dash-sites command line
+description: >-
+  Builds the dash-sites command line at the pinned commit, tests the publish script, and stages
+  site/index.html from the commit under test into $RUNNER_TEMP/site after checking it. Uses no key.
+runs:
+  using: composite
+  steps:
+    - name: Check out dash-sites at the pinned commit
+      uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+      with:
+        repository: PastaPastaPasta/dash-sites
+        ref: ${{ env.DASH_SITES_REF }}
+        path: .dash-sites
+        persist-credentials: false
+
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+        cache: npm
+        cache-dependency-path: .dash-sites/package-lock.json
+
+    - name: Build the dash-sites command line
+      shell: bash
+      working-directory: .dash-sites
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      run: |
+        npm ci --no-audit --no-fund
+        npx tsc -b
+        npm run bundle -w @dash-sites/cli
+
+    - name: Test the publish script
+      shell: bash
+      run: node --test 'tools/*.test.mjs'
+
+    # The page comes from the commit itself, not the working tree, and must be one complete
+    # regular file under 1 MB.
+    - name: Stage the page from the commit
+      shell: bash
+      run: |
+        page=site/index.html
+        listed="$(git ls-tree -r --name-only "$GITHUB_SHA" -- site)"
+        if [ "$listed" != "$page" ]; then
+          echo "::error::site/ must hold exactly $page, and it holds: ${listed:-nothing}"
+          exit 1
+        fi
+        entry="$(git ls-tree "$GITHUB_SHA" -- "$page")"
+        case "${entry%% *}" in
+          100644|100755) ;;
+          *) echo "::error::$page is not a regular file in the commit"; exit 1 ;;
+        esac
+        mkdir -m 700 "$RUNNER_TEMP/site"
+        staged="$RUNNER_TEMP/site/index.html"
+        git cat-file blob "$GITHUB_SHA:$page" > "$staged"
+        head -n 1 "$staged" | LC_ALL=C grep -aFxq '<!doctype html>' || { echo "::error::$page does not start with <!doctype html>"; exit 1; }
+        tail -n 1 "$staged" | LC_ALL=C grep -aFxq '</html>' || { echo "::error::$page does not end with </html>"; exit 1; }
+        size="$(wc -c < "$staged")"
+        [ "$size" -lt 1048576 ] || { echo "::error::$page is $size bytes, over 1 MB"; exit 1; }
+        echo "staged $page from $GITHUB_SHA, $size bytes"

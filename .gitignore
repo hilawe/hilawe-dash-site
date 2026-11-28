@@ -1,1 +1,5 @@
 .DS_Store
+# A dash-sites login or key must never be committed.
+session.*.json*
+connection.*
+*.wif
